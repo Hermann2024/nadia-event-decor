@@ -194,14 +194,14 @@ const TabButton = styled.button`
   flex: 1;
   padding: 15px 20px;
   border: none;
-  background: ${props => props.active ? 'linear-gradient(135deg, #32CD32, #228B22)' : '#f8f9fa'};
+  background: ${props => props.active ? 'var(--gradient-primary)' : '#f8f9fa'};
   color: ${props => props.active ? 'white' : '#666'};
   font-weight: ${props => props.active ? '600' : '400'};
   cursor: pointer;
   transition: all 0.3s ease;
   
   &:hover {
-    background: ${props => props.active ? 'linear-gradient(135deg, #32CD32, #228B22)' : '#e9ecef'};
+    background: ${props => props.active ? 'var(--gradient-primary)' : '#e9ecef'};
   }
   
   &:first-child {

@@ -1,476 +1,454 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import styled from 'styled-components';
-import { motion } from 'framer-motion';
-import { FaPlay, FaInstagram, FaFacebook, FaYoutube, FaTiktok } from 'react-icons/fa';
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import styled from "styled-components";
+import { motion } from "framer-motion";
+import { FaInstagram, FaFacebook, FaYoutube, FaTiktok } from "react-icons/fa";
 
 const HomeContainer = styled.div`
-  padding-top: 80px;
+  padding-top: 0;
 `;
 
 const HeroSection = styled.section`
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
   position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
   overflow: hidden;
+  color: #fff;
 `;
 
-const HeroBackground = styled.div`
+const HeroSlide = styled.div`
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('/assets/images/decorations/13e22580-539c-42b2-b692-06f8bffd7e53.JPG') center/cover;
-  opacity: 0.7; /* Plus visible */
-  z-index: -1;
-  
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(50, 205, 50, 0.4) 0%,
-      rgba(34, 139, 34, 0.5) 50%,
-      rgba(0, 0, 0, 0.3) 100%
-    );
-    z-index: 1;
-  }
+  inset: 0;
+  background-image: url(${(p) => p.$src});
+  background-size: cover;
+  background-position: center center;
+  opacity: ${(p) => (p.$active ? 1 : 0)};
+  transform: scale(${(p) => (p.$active ? 1.04 : 1)});
+  transition: opacity 1.1s ease, transform 7s ease;
+  will-change: opacity, transform;
+`;
+
+const HeroVeil = styled.div`
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(28, 22, 20, 0.25) 0%, rgba(28, 22, 20, 0.55) 45%, rgba(28, 22, 20, 0.88) 100%),
+    radial-gradient(ellipse at 20% 10%, rgba(196, 120, 132, 0.25), transparent 50%);
+  z-index: 1;
 `;
 
 const HeroContent = styled.div`
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-  text-align: center;
-  color: white; /* ⚠️ CORRECTION : Texte blanc pour meilleur contraste */
   position: relative;
   z-index: 2;
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  padding: 7rem 1.25rem 4.5rem;
+`;
+
+const HeroEyebrow = styled(motion.p)`
+  margin: 0 0 0.85rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-body);
 `;
 
 const HeroTitle = styled(motion.h1)`
-  font-size: 4rem;
-  font-weight: 700;
-  margin-bottom: 20px;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7),
-    0 0 20px rgba(0, 0, 0, 0.3);
-  color: white;
-  
-  @media (max-width: 768px) {
-    font-size: 2.5rem;
-  }
-`;
-
-const HeroSubtitle = styled(motion.p)`
-  font-size: 1.3rem;
-  margin-bottom: 40px;
-  color: rgba(255, 255, 255, 0.9); /* ⚠️ CORRECTION : Texte blanc semi-transparent */
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); /* ⚠️ NOUVEAU : Ombre de texte */
-`;
-
-const HeroButtons = styled(motion.div)`
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  flex-wrap: wrap;
-`;
-
-// ⚠️ NOUVEAU : Style pour les boutons avec meilleur contraste
-const StyledButton = styled.button`
-  padding: 15px 30px;
-  border: none;
-  border-radius: 50px;
-  font-size: 1.1rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10vw, 5.6rem);
   font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: none;
+`;
+
+const HeroLead = styled(motion.p)`
+  margin: 1.15rem 0 0;
+  max-width: 28rem;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 300;
+`;
+
+const HeroActions = styled(motion.div)`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+`;
+
+const HeroBtn = styled(Link)`
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  
+  padding: 0.9rem 1.35rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 4px;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+
   &.primary {
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-    color: white;
-    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
-    
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
-    }
+    background: #fff;
+    color: var(--ink);
   }
-  
-  &.secondary {
-    background: rgba(255, 255, 255, 0.9);
-    color: #333;
-    backdrop-filter: blur(10px);
-    
-    &:hover {
-      background: rgba(255, 255, 255, 1);
-      transform: translateY(-2px);
-    }
+  &.primary:hover {
+    transform: translateY(-2px);
+    background: #f7ebe7;
+  }
+  &.ghost {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+  }
+  &.ghost:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.08);
   }
 `;
 
 const ServicesSection = styled.section`
-  padding: 100px 0;
-  background: var(--white);
+  padding: 5rem 0 4rem;
 `;
 
-const ServiceCard = styled(motion.div)`
-  background: var(--white);
-  border-radius: 20px;
-  padding: 40px 30px;
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(50, 205, 50, 0.1);
-  border: 1px solid rgba(50, 205, 50, 0.1);
-  transition: all 0.3s ease;
-  
-  &:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(50, 205, 50, 0.2);
+const ServiceRow = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
   }
 `;
 
-const ServiceIcon = styled.div`
-  width: 80px;
-  height: 80px;
-  background: var(--gradient-primary);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 20px;
-  font-size: 2rem;
-  color: white;
+const ServiceItem = styled(motion.div)`
+  padding: 0.25rem 0 1rem;
+  border-top: 1px solid var(--line);
+
+  h3 {
+    margin: 1rem 0 0.45rem;
+    font-size: 1.35rem;
+  }
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
 `;
 
 const GallerySection = styled.section`
-  padding: 100px 0;
-  background: var(--light-green);
+  padding: 1rem 0 5rem;
 `;
 
-const GalleryGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 30px;
-  margin-top: 60px;
+const GalleryMasonry = styled.div`
+  columns: 3 240px;
+  column-gap: 0.85rem;
+  margin-top: 2.5rem;
 `;
 
-const GalleryItem = styled(motion.div)`
-  position: relative;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  cursor: pointer;
-  
-  &:hover img {
-    transform: scale(1.1);
-  }
-`;
-
-const GalleryImage = styled.img`
+const GalleryItem = styled(motion.button)`
+  display: block;
   width: 100%;
-  height: 300px;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-`;
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.85rem;
+  break-inside: avoid;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
 
-const GalleryOverlay = styled.div`
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-  color: white;
-  padding: 20px;
-  transform: translateY(100%);
-  transition: transform 0.3s ease;
-  
-  ${GalleryItem}:hover & {
-    transform: translateY(0);
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+    vertical-align: middle;
+    transition: transform 0.55s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.04);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 55%, rgba(28, 22, 20, 0.45));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  &:hover::after {
+    opacity: 1;
   }
 `;
 
 const SocialSection = styled.section`
-  padding: 80px 0;
-  background: var(--gradient-primary);
-  color: white;
-  text-align: center;
+  padding: 4rem 0 5rem;
+  background: linear-gradient(145deg, #6a2a37, #1c1614);
+  color: #fff;
+
+  h2,
+  p {
+    color: #fff;
+  }
+  p {
+    opacity: 0.8;
+  }
 `;
 
 const SocialGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 30px;
-  margin-top: 60px;
-`;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
 
-const SocialCard = styled(motion.a)`
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-  padding: 30px;
-  text-decoration: none;
-  color: white;
-  transition: all 0.3s ease;
-  
-  &:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: translateY(-5px);
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr 1fr;
   }
 `;
 
-const SocialIcon = styled.div`
-  font-size: 3rem;
-  margin-bottom: 20px;
+const SocialCard = styled(motion.a)`
+  display: block;
+  padding: 1.25rem 1rem;
+  text-decoration: none;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  transition: background 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  h3 {
+    color: #fff;
+    margin: 0.65rem 0 0.25rem;
+    font-size: 1.15rem;
+  }
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
 `;
 
-// Ajout d'un composant de modale simple
 const ModalOverlay = styled.div`
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0,0,0,0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: 0;
+  background: rgba(16, 12, 10, 0.82);
+  display: grid;
+  place-items: center;
   z-index: 2000;
+  padding: 1.25rem;
 `;
 
 const ModalImage = styled.img`
-  max-width: 90vw;
-  max-height: 80vh;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  max-width: min(920px, 94vw);
+  max-height: 86vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 `;
 
 const CloseButton = styled.button`
   position: absolute;
-  top: 32px;
-  right: 48px;
-  background: rgba(0,0,0,0.5);
-  color: white;
-  border: none;
-  font-size: 2rem;
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
+  top: 1.1rem;
+  right: 1.1rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 1.5rem;
   cursor: pointer;
-  z-index: 2100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
-  &:hover {
-    background: rgba(0,0,0,0.8);
-  }
 `;
 
+const HERO_IMAGES = [
+  "/assets/images/decorations/1df20f15-dce7-40f7-ad47-bff27b231201.JPG",
+  "/assets/images/decorations/0eb48322-1092-46eb-b469-dd3c3ac9f86c.JPG",
+  "/assets/images/decorations/014910c4-9368-42db-8cc6-69d9ecb52e5a.JPG",
+  "/assets/images/decorations/7942cd62-d95e-464b-b031-1c7cf50c4548.JPG",
+];
+
+const GALLERY_IMAGES = [
+  { src: "/assets/images/decorations/1df20f15-dce7-40f7-ad47-bff27b231201.JPG", alt: "Arche florale" },
+  { src: "/assets/images/decorations/7d97c41e-8211-40cb-8524-b49df48a8bb3.JPG", alt: "Décor vertical" },
+  { src: "/assets/images/decorations/0eb48322-1092-46eb-b469-dd3c3ac9f86c.JPG", alt: "Table dressée" },
+  { src: "/assets/images/decorations/9bfb202c-5567-44b8-b231-8c153da91f20.JPG", alt: "Composition florale" },
+  { src: "/assets/images/decorations/014910c4-9368-42db-8cc6-69d9ecb52e5a.JPG", alt: "Espace cérémonie" },
+  { src: "/assets/images/decorations/649408e9-5bdd-4a2f-aa59-cc4924538dfc.JPG", alt: "Détail décor" },
+  { src: "/assets/images/decorations/96e16394-983f-4451-bf04-27f050dad0c5.JPG", alt: "Salle décorée" },
+  { src: "/assets/images/decorations/a647009c-0538-459d-8e82-51584a9fb9ca.JPG", alt: "Ambiance soirée" },
+  { src: "/assets/images/decorations/daecc5f6-8b5a-491a-a583-225bf8d96e9d 2.JPG", alt: "Centre de table" },
+];
+
 const Home = () => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [slide, setSlide] = useState(0);
   const [modalImage, setModalImage] = useState(null);
-  
-  // ⚠️ CORRECTION : Images de fond sans IMG_0908.jpeg
-  const backgroundImages = [
-    '/assets/images/decorations/13e22580-539c-42b2-b692-06f8bffd7e53.JPG',
-    '/assets/images/decorations/02923311-a9be-4da5-a6e7-f9b803635ddc.JPG',
-    '/assets/images/decorations/0eb48322-1092-46eb-b469-dd3c3ac9f86c.JPG'
-  ];
 
-  // ⚠️ CORRECTION : Images de la galerie sans IMG_0908.jpeg
-  const galleryImages = [
-    '/assets/images/decorations/13e22580-539c-42b2-b692-06f8bffd7e53.JPG',
-    '/assets/images/decorations/02923311-a9be-4da5-a6e7-f9b803635ddc.JPG',
-    '/assets/images/decorations/0eb48322-1092-46eb-b469-dd3c3ac9f86c.JPG',
-    '/assets/images/decorations/014910c4-9368-42db-8cc6-69d9ecb52e5a.JPG',
-    '/assets/images/decorations/13e22580-539c-42b2-b692-06f8bffd7e53.JPG'
-  ];
-
-  // ⚠️ NOUVEAU : Rotation automatique des images de fond
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % backgroundImages.length);
-    }, 5000); // Change toutes les 5 secondes
-
-    return () => clearInterval(interval);
-  }, [backgroundImages.length]);
+    const id = setInterval(() => {
+      setSlide((s) => (s + 1) % HERO_IMAGES.length);
+    }, 5500);
+    return () => clearInterval(id);
+  }, []);
 
   const services = [
     {
-      icon: '🎨',
-      title: 'Décoration de Mariages',
-      description: 'Créez votre jour J de rêve avec nos décors élégants et personnalisés'
+      title: "Mariages",
+      description: "Arches, tables et ambiances sur mesure pour le jour J.",
     },
     {
-      icon: '🎉',
-      title: 'Événements d\'Entreprise',
-      description: 'Donnez du style à vos événements professionnels'
+      title: "Entreprises",
+      description: "Décors soignés pour lancements, galas et soirées corporate.",
     },
     {
-      icon: '🎂',
-      title: 'Anniversaires & Célébrations',
-      description: 'Rendez vos moments spéciaux inoubliables'
+      title: "Célébrations",
+      description: "Anniversaires et fêtes privées avec une vraie présence visuelle.",
     },
     {
-      icon: '💒',
-      title: 'Cérémonies Religieuses',
-      description: 'Décoration respectueuse et élégante pour vos cérémonies'
-    }
+      title: "Cérémonies",
+      description: "Compositions élégantes et respectueuses pour vos moments sacrés.",
+    },
   ];
 
   const socialLinks = [
-    {
-      icon: <FaFacebook style={{ color: '#1877F3' }} />,
-      title: 'Facebook',
-      description: 'Suivez nos dernières créations',
-      url: 'https://facebook.com/nadiaeventsdecor'
-    },
-    {
-      icon: <FaInstagram style={{ color: '#E4405F' }} />,
-      title: 'Instagram',
-      description: 'Découvrez notre portfolio',
-      url: 'https://instagram.com/nadiaeventsdecor'
-    },
-    {
-      icon: <FaYoutube style={{ color: '#FF0000' }} />,
-      title: 'YouTube',
-      description: 'Vidéos de nos réalisations',
-      url: 'https://youtube.com/nadiaeventsdecor'
-    },
-    {
-      icon: <FaTiktok style={{ color: '#000000' }} />,
-      title: 'TikTok',
-      description: 'Contenu créatif et tendance',
-      url: 'https://tiktok.com/@nadiaeventsdecor'
-    }
+    { icon: <FaFacebook />, title: "Facebook", description: "Dernières créations", url: "https://facebook.com/nadiaeventsdecor" },
+    { icon: <FaInstagram />, title: "Instagram", description: "Portfolio & coulisses", url: "https://instagram.com/nadiaeventsdecor" },
+    { icon: <FaYoutube />, title: "YouTube", description: "Vidéos de réalisations", url: "https://youtube.com/nadiaeventsdecor" },
+    { icon: <FaTiktok />, title: "TikTok", description: "Inspirations courtes", url: "https://tiktok.com/@nadiaeventsdecor" },
   ];
 
   return (
     <HomeContainer>
       <HeroSection>
-        <HeroBackground 
-          style={{ 
-            backgroundImage: `url(${backgroundImages[currentImageIndex]})`,
-            transition: 'background-image 1s ease-in-out'
-          }}
-        />
+        {HERO_IMAGES.map((src, i) => (
+          <HeroSlide key={src} $src={src} $active={i === slide} />
+        ))}
+        <HeroVeil />
         <HeroContent>
+          <HeroEyebrow
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+          >
+            Location & décoration événementielle
+          </HeroEyebrow>
           <HeroTitle
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.8, delay: 0.08 }}
           >
-            Nadia Event's Decor
+            Nadia Event&apos;s Decor
           </HeroTitle>
-          <HeroSubtitle
-            initial={{ opacity: 0, y: 30 }}
+          <HeroLead
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            transition={{ duration: 0.8, delay: 0.18 }}
           >
-            Créez des moments inoubliables avec nos services de décoration d'événements personnalisés
-          </HeroSubtitle>
-          <HeroButtons
-            initial={{ opacity: 0, y: 30 }}
+            Des décors qui marquent — mariages, fêtes et cérémonies, pensés avec goût.
+          </HeroLead>
+          <HeroActions
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
+            transition={{ duration: 0.75, delay: 0.28 }}
           >
-            <StyledButton as={Link} to="/contact" className="primary">
-              📞 Nous Contacter
-            </StyledButton>
-            <StyledButton as={Link} to="/about" className="secondary">
-              🎨 Découvrir Nos Créations
-            </StyledButton>
-          </HeroButtons>
+            <HeroBtn to="/products" className="primary">
+              Voir le catalogue
+            </HeroBtn>
+            <HeroBtn to="/contact" className="ghost">
+              Demander un devis
+            </HeroBtn>
+          </HeroActions>
         </HeroContent>
       </HeroSection>
 
       <ServicesSection>
         <div className="container">
           <div className="section-title">
-            <h2>Nos Services</h2>
-            <p>Une gamme complète de services de décoration pour tous vos événements</p>
+            <h2>Nos univers</h2>
+            <p>Une direction claire pour chaque type d&apos;événement</p>
           </div>
-          <div className="grid grid-3">
+          <ServiceRow>
             {services.map((service, index) => (
-              <ServiceCard
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
+              <ServiceItem
+                key={service.title}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
+                transition={{ duration: 0.45, delay: index * 0.06 }}
                 viewport={{ once: true }}
               >
-                <ServiceIcon>{service.icon}</ServiceIcon>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
-              </ServiceCard>
+              </ServiceItem>
             ))}
-          </div>
+          </ServiceRow>
         </div>
       </ServicesSection>
 
       <GallerySection>
         <div className="container">
           <div className="section-title">
-            <h2>Notre Galerie</h2>
-            <p>Découvrez quelques-unes de nos plus belles réalisations</p>
+            <h2>Réalisations</h2>
+            <p>Photos réelles — cadrage adapté portrait et paysage</p>
           </div>
-          <GalleryGrid>
-            {galleryImages.map((image, index) => (
+          <GalleryMasonry>
+            {GALLERY_IMAGES.map((image, index) => (
               <GalleryItem
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
+                key={image.src}
+                type="button"
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
+                transition={{ duration: 0.4, delay: (index % 3) * 0.05 }}
                 viewport={{ once: true }}
-                onClick={() => setModalImage(image)}
-                style={{ cursor: 'pointer' }}
+                onClick={() => setModalImage(image.src)}
+                aria-label={`Agrandir ${image.alt}`}
               >
-                <GalleryImage src={image} alt={`Décoration ${index + 1}`} />
-                <GalleryOverlay>
-                  <h4>Décoration Élégante</h4>
-                  <p>Création personnalisée pour votre événement</p>
-                </GalleryOverlay>
+                <img src={image.src} alt={image.alt} loading="lazy" />
               </GalleryItem>
             ))}
-          </GalleryGrid>
+          </GalleryMasonry>
         </div>
-        {/* Modale d'image */}
         {modalImage && (
           <ModalOverlay onClick={() => setModalImage(null)}>
-            <CloseButton onClick={e => { e.stopPropagation(); setModalImage(null); }}>&times;</CloseButton>
-            <ModalImage src={modalImage} alt="Agrandissement" />
+            <CloseButton type="button" onClick={() => setModalImage(null)} aria-label="Fermer">
+              ×
+            </CloseButton>
+            <ModalImage src={modalImage} alt="Agrandissement" onClick={(e) => e.stopPropagation()} />
           </ModalOverlay>
         )}
       </GallerySection>
 
       <SocialSection>
-        <div className="container">
-          <h2>Suivez-nous sur les Réseaux Sociaux</h2>
-          <p>Découvrez nos dernières créations et inspirations</p>
+        <div className="container" style={{ textAlign: "center" }}>
+          <h2>Nous suivre</h2>
+          <p>Inspirations et coulisses au fil des projets</p>
           <SocialGrid>
             {socialLinks.map((social, index) => (
               <SocialCard
-                key={index}
+                key={social.title}
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
+                transition={{ duration: 0.4, delay: index * 0.05 }}
                 viewport={{ once: true }}
               >
-                <SocialIcon>{social.icon}</SocialIcon>
+                <div style={{ fontSize: "1.6rem" }}>{social.icon}</div>
                 <h3>{social.title}</h3>
                 <p>{social.description}</p>
               </SocialCard>
@@ -482,4 +460,4 @@ const Home = () => {
   );
 };
 
-export default Home; 
+export default Home;

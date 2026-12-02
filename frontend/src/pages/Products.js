@@ -40,17 +40,17 @@ const SearchBox = styled.div`
   input {
     width: 100%;
     padding: 12px 45px 12px 15px;
-    border: 2px solid var(--primary-green);
-    border-radius: 25px;
+    border: 1px solid rgba(139, 58, 74, 0.28);
+    border-radius: 12px;
     font-size: 1rem;
     outline: none;
     transition: all 0.3s ease;
     
     &:focus {
-      box-shadow: 0 0 0 3px rgba(50, 205, 50, 0.1);
+      box-shadow: 0 0 0 3px rgba(139, 58, 74, 0.12);
     }
   }
-  
+
   svg {
     position: absolute;
     right: 15px;
@@ -62,17 +62,17 @@ const SearchBox = styled.div`
 
 const FilterSelect = styled.select`
   padding: 12px 20px;
-  border: 2px solid var(--primary-green);
-  border-radius: 25px;
+  border: 1px solid rgba(139, 58, 74, 0.28);
+  border-radius: 12px;
   background: white;
   color: var(--dark-green);
   font-size: 1rem;
   outline: none;
   cursor: pointer;
   transition: all 0.3s ease;
-  
+
   &:focus {
-    box-shadow: 0 0 0 3px rgba(50, 205, 50, 0.1);
+    box-shadow: 0 0 0 3px rgba(139, 58, 74, 0.12);
   }
 `;
 
@@ -81,37 +81,40 @@ const ProductsGrid = styled.div`
   margin: 0 auto;
   padding: 60px 20px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
 `;
 
 const ProductCard = styled(motion.div)`
-  background: white;
-  border-radius: 20px;
+  background: var(--surface);
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+
   &:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(50, 205, 50, 0.2);
+    transform: translateY(-6px);
+    border-color: rgba(139, 58, 74, 0.25);
   }
 `;
 
 const ProductImage = styled.div`
   position: relative;
-  height: 300px;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  
+  background: #e8e2da;
+
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    object-position: center center;
+    transition: transform 0.55s ease;
   }
-  
+
   ${ProductCard}:hover & img {
-    transform: scale(1.1);
+    transform: scale(1.05);
   }
 `;
 

@@ -5,14 +5,15 @@ import { motion } from 'framer-motion';
 import { FaVolumeUp, FaVolumeMute, FaBars, FaTimes, FaComments, FaUserShield } from 'react-icons/fa';
 
 const HeaderContainer = styled.header`
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 252, 249, 0.9);
+  backdrop-filter: blur(12px);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
-  box-shadow: 0 2px 20px rgba(50, 205, 50, 0.1);
+  border-bottom: 1px solid rgba(28, 22, 20, 0.08);
+  box-shadow: 0 8px 28px rgba(28, 22, 20, 0.06);
   transition: all 0.3s ease;
 `;
 
@@ -27,31 +28,25 @@ const Nav = styled.nav`
 `;
 
 const Logo = styled(Link)`
-  font-family: 'Playfair Display', serif;
-  font-size: 1.8rem;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
   font-weight: 700;
-  color: var(--primary-green);
+  color: var(--ink);
   text-decoration: none;
-  transition: all 0.3s ease;
-  
+  letter-spacing: -0.02em;
+  transition: color 0.25s ease;
+
   &:hover {
-    color: var(--secondary-green);
-    transform: scale(1.05);
+    color: var(--accent);
   }
 `;
 
 const LogoText = styled.span`
-  font-family: 'Playfair Display', serif;
-  font-size: 1.8rem;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
   font-weight: 700;
-  color: var(--primary-green);
-  text-decoration: none;
-  transition: all 0.3s ease;
-  
-  &:hover {
-    color: var(--secondary-green);
-    transform: scale(1.05);
-  }
+  color: var(--ink);
+  letter-spacing: -0.02em;
 `;
 
 const NavLinks = styled.div`
@@ -108,7 +103,7 @@ const HeaderButtons = styled.div`
 const HeaderButton = styled.button`
   background: var(--gradient-primary);
   border: none;
-  border-radius: 50%;
+  border-radius: 10px;
   width: 40px;
   height: 40px;
   display: flex;
@@ -117,7 +112,7 @@ const HeaderButton = styled.button`
   color: white;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(50, 205, 50, 0.3);
+  box-shadow: 0 8px 20px rgba(106, 42, 55, 0.25);
   
   &.admin {
     margin-right: 24px;

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { FaFacebook, FaInstagram, FaYoutube, FaTiktok, FaPhone, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
 
 const FooterContainer = styled.footer`
-  background: var(--dark-green);
+  background: linear-gradient(160deg, #2a1c1f 0%, #1c1614 100%);
   color: white;
   padding: 60px 0 20px;
 `;
@@ -20,7 +20,7 @@ const FooterContent = styled.div`
 
 const FooterSection = styled.div`
   h3 {
-    color: var(--primary-green);
+    color: var(--gold-soft);
     margin-bottom: 20px;
     font-size: 1.3rem;
   }
@@ -57,17 +57,17 @@ const SocialLinks = styled.div`
 const SocialLink = styled.a`
   width: 40px;
   height: 40px;
-  background: var(--primary-green);
-  border-radius: 50%;
+  background: var(--accent);
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   text-decoration: none;
   transition: all 0.3s ease;
-  
+
   &:hover {
-    background: var(--secondary-green);
+    background: var(--accent-deep);
     transform: translateY(-2px);
   }
 `;
