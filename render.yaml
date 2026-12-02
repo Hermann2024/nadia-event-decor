@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: nadia-event-decor
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
